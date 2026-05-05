@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  businessName String
+  contactName  String
+  email        String   @unique
+  password     String
+  phone        String
+  businessType String   // GARAGE | RECOVERY | BODYSHOP | SOLICITOR | OTHER
+  role         String   @default("INTRODUCER") // INTRODUCER | ADMIN
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  referrals    Referral[]
+}
+
+model Referral {
+  id                 String   @id @default(uuid())
+  referralId         String   @unique
+  introducerId       String
+  introducer         User     @relation(fields: [introducerId], references: [id])
+  status             String   @default("PENDING") // PENDING | QUALIFIED | CONVERTED | REJECTED
+  eligibilityScore   Int
+  eligibilityVerdict String   // GREEN | AMBER | RED
+
+  feeAmount  Float?
+  adminNotes String?
+
+  // Accident Details
+  accidentDate        String
+  clientAtFault       Boolean
+  thirdPartyReg       String?
+  thirdPartyInsurer   String?
+  policeReport        Boolean
+  policeRef           String?
+  accidentDescription String
+
+  // Client Details
+  clientName       String
+  clientDob        String
+  clientAddress    String
+  clientPhone      String
+  clientEmail      String
+  hasVehicle       Boolean
+  vehicleDriveable Boolean
+  hasComprehensive Boolean
+  hasCourtesyCar   Boolean
+
+  // Vehicle Details
+  vehicleReg        String
+  vehicleMake       String
+  vehicleModel      String
+  vehicleYear       Int
+  damageDescription String
+  vehicleRecovered  Boolean
+
+  pdfPath   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
