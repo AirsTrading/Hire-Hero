@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  role         String   @default("introducer") // introducer | admin
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  introducer   Introducer?
+}
+
+model Introducer {
+  id           String     @id @default(uuid())
+  userId       String     @unique
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName String
+  contactName  String
+  phone        String
+  businessType String     // garage | recovery | bodyshop | solicitor | other
+  termsAccepted Boolean   @default(false)
+  totalEarnings Float     @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  referrals    Referral[]
+}
+
+model Referral {
+  id             String     @id @default(uuid())
+  referralNumber String     @unique
+  introducerId   String
+  introducer     Introducer @relation(fields: [introducerId], references: [id], onDelete: Cascade)
+  status         String     @default("Pending") // Pending | Qualified | Converted | Rejected | Review Required
+
+  // Step 1 - Accident Details
+  accidentDate        String
+  clientAtFault       Boolean
+  thirdPartyReg       String?
+  thirdPartyInsurer   String?
+  policeReport        Boolean  @default(false)
+  policeReference     String?
+  accidentDescription String
+
+  // Step 2 - Client Details
+  clientFullName       String
+  clientDob            String
+  clientAddress        String
+  clientPhone          String
+  clientEmail          String
+  hasVehicle           Boolean  @default(true)
+  vehicleDriveable     Boolean  @default(false)
+  hasComprehensive     Boolean  @default(false)
+  hasCourtesyCar       Boolean  @default(false)
+
+  // Step 3 - Vehicle Details
+  vehicleReg           String
+  vehicleMake          String
+  vehicleModel         String
+  vehicleYear          String
+  damageDescription    String
+  vehicleRecovered     Boolean  @default(false)
+
+  // Eligibility
+  eligibilityScore     Int      @default(0)
+  eligibilityVerdict   String   @default("Pending") // Qualified | Review Required | Ineligible
+
+  // Admin fields
+  internalNotes        String?
+  feeAmount            Float?
+  pdfPath              String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
